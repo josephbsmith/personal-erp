@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}JE #{{ entry.id }}{% endblock %}
+{% block body %}
+<h1>Journal Entry #{{ entry.id }}</h1>
+<p class="sub">
+  {{ entry.entry_date }} · period {{ entry.period }} ({{ entry.pstatus }}) ·
+  source {{ entry.source }} ·
+  <span class="pill {{ 'ok' if entry.status=='posted' else 'mut' }}">{{ entry.status }}</span>
+  {% if entry.reverses_entry_id %}· reverses <a href="/journal/{{ entry.reverses_entry_id }}">#{{ entry.reverses_entry_id }}</a>{% endif %}
+  {% if entry.reversed_by_entry_id %}· reversed by <a href="/journal/{{ entry.reversed_by_entry_id }}">#{{ entry.reversed_by_entry_id }}</a>{% endif %}
+</p>
+<p><b>{{ entry.memo }}</b></p>
+<table>
+<tr><th>Account</th><th class="n">Debit</th><th class="n">Credit</th><th>Cost center</th><th>Service line</th><th>Person</th><th>Memo</th></tr>
+{% for l in lines %}
+<tr>
+  <td>{{ l.code }} {{ l.name }}</td>
+  <td class="n">{% if l.debit_cents %}{{ l.debit_cents|c }}{% endif %}</td>
+  <td class="n">{% if l.credit_cents %}{{ l.credit_cents|c }}{% endif %}</td>
+  <td>{{ l.cc or '' }}</td><td>{{ l.sl or '' }}</td><td>{{ l.person or '' }}</td><td>{{ l.memo }}</td>
+</tr>
+{% endfor %}
+</table>
+{% if entry.status == 'posted' %}
+<form method="post" action="/journal/{{ entry.id }}/reverse">
+  Reason <input name="reason" size="30" placeholder="correction">
+  <button type="submit" class="sec">Reverse this entry</button>
+</form>
+<p class="muted">Posted entries are immutable. Corrections are made by reversal.</p>
+{% endif %}
+<p><a href="/journal">← back to journal</a></p>
+{% endblock %}

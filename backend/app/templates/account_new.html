@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Add Account{% endblock %}
+{% block body %}
+<h1>Add Account</h1>
+<p class="sub">Enter a 5-digit code and a name. Type, normal balance, and whether the
+account requires dimensions are derived from the code automatically.</p>
+<form method="post" action="/accounts/new">
+  <table style="width:auto">
+    <tr>
+      <th>Code</th>
+      <td><input name="code" size="7" pattern="[1-9][0-9]{4}" maxlength="5"
+                 value="{{ code or '' }}" placeholder="52100" required autofocus></td>
+    </tr>
+    <tr>
+      <th>Name</th>
+      <td><input name="name" size="34" value="{{ name or '' }}"
+                 placeholder="e.g. Utilities expense" required></td>
+    </tr>
+  </table>
+  <button type="submit">Add account</button>
+  <a href="/accounts"><button type="button" class="sec">Cancel</button></a>
+</form>
+<h2>First digit sets the type</h2>
+<table style="width:auto">
+  <tr><th>Starts with</th><th>Type</th><th>Normal balance</th><th>Needs dimensions</th></tr>
+  <tr><td>1</td><td>asset</td><td>debit</td><td>fixed-asset property (130xx–135xx) only</td></tr>
+  <tr><td>2</td><td>liability</td><td>credit</td><td>no</td></tr>
+  <tr><td>3</td><td>equity</td><td>credit</td><td>no</td></tr>
+  <tr><td>4</td><td>income</td><td>credit</td><td>no</td></tr>
+  <tr><td>5–8</td><td>expense</td><td>debit</td><td>yes (cost center + service line + person)</td></tr>
+  <tr><td>9</td><td>statistical</td><td>credit</td><td>no</td></tr>
+</table>
+<p class="muted">139xx is reserved for accumulated depreciation (contra-asset, credit-normal).</p>
+{% endblock %}

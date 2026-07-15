@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}New Journal Entry{% endblock %}
+{% block body %}
+<h1>New Journal Entry</h1>
+<p class="sub">Debits must equal credits. Expense and fixed-asset lines require cost center, service line, and person. Posts immediately.</p>
+<form method="post" action="/journal/new">
+  <p>
+    Date <input type="date" name="entry_date" value="2026-07-15" required>
+    &nbsp; Memo <input name="memo" size="40" placeholder="e.g. groceries">
+  </p>
+  <table>
+    <tr><th>Account</th><th class="n">Debit</th><th class="n">Credit</th><th>Cost center</th><th>Service line</th><th>Person</th><th>Vendor</th></tr>
+    {% for i in nlines %}
+    <tr>
+      <td><select name="account_{{ i }}"><option value="">—</option>
+        {% for a in d.accounts %}<option value="{{ a.id }}">{{ a.code }} {{ a.name }}</option>{% endfor %}
+      </select></td>
+      <td class="n"><input name="debit_{{ i }}" size="9" class="n"></td>
+      <td class="n"><input name="credit_{{ i }}" size="9" class="n"></td>
+      <td><select name="cc_{{ i }}"><option value="">—</option>{% for x in d.cost_centers %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select></td>
+      <td><select name="sl_{{ i }}"><option value="">—</option>{% for x in d.service_lines %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select></td>
+      <td><select name="person_{{ i }}"><option value="">—</option>{% for x in d.people %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select></td>
+      <td><select name="vendor_{{ i }}"><option value="">—</option>{% for x in d.vendors %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select></td>
+    </tr>
+    {% endfor %}
+  </table>
+  <button type="submit">Post entry</button>
+  <a href="/journal"><button type="button" class="sec">Cancel</button></a>
+</form>
+{% endblock %}

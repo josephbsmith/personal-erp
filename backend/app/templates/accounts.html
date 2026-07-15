@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Chart of Accounts{% endblock %}
+{% block body %}
+<h1>Chart of Accounts</h1>
+<p class="sub">Balances as of {{ end }}. Broad accounts + dimensions, per the brief.</p>
+<p><a href="/accounts/new"><button type="button">Add account</button></a></p>
+<table>
+<tr><th>Code</th><th>Name</th><th>Type</th><th>Normal</th><th>Req. dims</th><th>Active</th><th class="n">Balance</th></tr>
+{% for a in rows %}
+<tr>
+  <td>{{ a.code }}</td><td>{{ a.name }}</td><td>{{ a.type }}</td>
+  <td>{{ a.normal_balance }}</td>
+  <td>{{ 'yes' if a.requires_dimensions else '' }}{{ ' (contra)' if a.is_contra else '' }}</td>
+  <td>{{ 'yes' if a.is_active else 'no' }}</td>
+  <td class="n {{ 'neg' if a.balance<0 else '' }}">{{ a.balance|c }}</td>
+</tr>
+{% endfor %}
+</table>
+{% endblock %}

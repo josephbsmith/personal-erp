@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Debt{% endblock %}
+{% block body %}
+<h1>Debt Schedule</h1>
+{% for x in data %}
+<h2>{{ x.d.name }} <span class="muted">({{ x.d.kind }})</span></h2>
+<p class="sub">
+  Principal {{ x.d.current_principal_cents|c }} · rate {{ '%.2f'|format(x.d.annual_rate_bps/100) }}% ·
+  scheduled payment {{ x.d.scheduled_payment_cents|c if x.d.scheduled_payment_cents else '—' }} ·
+  monthly interest ≈ {{ x.monthly_interest|c }} · unpaid accrued interest {{ x.accrued|c }}
+</p>
+<form class="inline" method="post" action="/debt/{{ x.d.id }}/accrue">
+  Accrue interest for <input name="period" value="2026-08" size="7"><button type="submit">Accrue</button>
+</form>
+
+<h3 style="font-size:13px">Payments (interest / principal split)</h3>
+<table>
+<tr><th>Date</th><th class="n">Total</th><th class="n">Interest</th><th class="n">Principal</th><th>Journal</th></tr>
+{% for p in x.payments %}<tr><td>{{ p.payment_date }}</td><td class="n">{{ p.total_cents|c }}</td><td class="n">{{ p.interest_cents|c }}</td><td class="n">{{ p.principal_cents|c }}</td><td><a href="/journal/{{ p.journal_entry_id }}">JE#{{ p.journal_entry_id }}</a></td></tr>{% endfor %}
+</table>
+
+<h3 style="font-size:13px">Projected amortization (next 12 months)</h3>
+<table>
+<tr><th>Month</th><th class="n">Interest</th><th class="n">Principal</th><th class="n">Balance</th></tr>
+{% for r in x.sched %}<tr><td>{{ r.month }}</td><td class="n">{{ r.interest_cents|c }}</td><td class="n">{{ r.principal_cents|c }}</td><td class="n">{{ r.balance_cents|c }}</td></tr>{% endfor %}
+</table>
+{% endfor %}
+{% endblock %}

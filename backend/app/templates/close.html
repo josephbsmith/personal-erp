@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Close{% endblock %}
+{% block body %}
+<h1>Period Close <span class="muted">— {{ period }}</span></h1>
+<form class="inline" method="get" action="/close">
+  Period <select name="period" onchange="this.form.submit()">
+    {% for p in periods %}<option value="{{ p.label }}" {{ 'selected' if p.label==period }}>{{ p.label }}</option>{% endfor %}
+  </select>
+</form>
+
+<h2>Month-end checklist</h2>
+<table style="width:auto">
+{% for label, done in checklist %}
+<tr><td>{{ label }}</td><td>{% if done %}<span class="pill ok">done</span>{% else %}<span class="pill warn">pending</span>{% endif %}</td></tr>
+{% endfor %}
+</table>
+<form class="inline" method="post" action="/close/run-month-end">
+  <input type="hidden" name="period" value="{{ period }}">
+  <button type="submit">Run month-end batch (depreciation + interest + KPIs)</button>
+</form>
+
+<h2>Period status</h2>
+<p class="sub">Current status of {{ period }}:
+  <span class="pill {{ 'ok' if p.status=='open' else 'warn' }}">{{ p.status }}</span>
+  {% if p.reopened_reason %}<span class="muted">— reopened: {{ p.reopened_reason }}</span>{% endif %}
+</p>
+<p class="muted">Open and soft-closed periods accept postings. Hard-closed periods reject normal postings; reopening requires a reason.</p>
+<form class="inline" method="post" action="/close/period/{{ p.id }}">
+  Set status
+  <select name="status">
+    <option value="open">open</option>
+    <option value="soft_closed">soft_closed</option>
+    <option value="hard_closed">hard_closed</option>
+    <option value="reopened">reopened</option>
+  </select>
+  reason <input name="reason" size="24" placeholder="(required to reopen)">
+  <button type="submit">Apply</button>
+</form>
+
+<h2>All periods</h2>
+<table style="width:auto">
+<tr><th>Period</th><th>Status</th><th>Closed at</th></tr>
+{% for pp in periods %}<tr><td>{{ pp.label }}</td><td><span class="pill {{ 'ok' if pp.status=='open' else 'warn' }}">{{ pp.status }}</span></td><td class="muted">{{ pp.closed_at or '' }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

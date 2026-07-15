@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Personal ERP{% endblock %}</title>
+<style>
+  :root { --bd:#d0d5dd; --hd:#1f2933; --mut:#667085; --neg:#b42318; --pos:#067647; --bg:#f8fafc; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/1.45 -apple-system,Segoe UI,Roboto,sans-serif; color:#1f2933; background:var(--bg); }
+  header { background:var(--hd); color:#fff; padding:8px 16px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header b { font-size:15px; }
+  nav a { color:#cbd5e1; text-decoration:none; margin-right:12px; white-space:nowrap; }
+  nav a:hover, nav a.active { color:#fff; }
+  main { padding:16px 20px; max-width:1150px; }
+  h1 { font-size:19px; margin:0 0 4px; }
+  h2 { font-size:15px; margin:18px 0 6px; border-bottom:1px solid var(--bd); padding-bottom:3px; }
+  .sub { color:var(--mut); margin:0 0 12px; }
+  table { border-collapse:collapse; width:100%; background:#fff; margin-bottom:10px; }
+  th,td { border:1px solid var(--bd); padding:4px 8px; text-align:left; vertical-align:top; }
+  th { background:#eef2f6; font-weight:600; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  tr:hover td { background:#f5f8fb; }
+  .neg { color:var(--neg); } .pos { color:var(--pos); }
+  .tot td { font-weight:700; background:#eef2f6; }
+  .pill { display:inline-block; padding:1px 7px; border-radius:10px; font-size:11px; font-weight:600; }
+  .pill.ok { background:#dcfce7; color:var(--pos); } .pill.warn { background:#fef3c7; color:#92400e; }
+  .pill.bad { background:#fee2e2; color:var(--neg); } .pill.mut { background:#eef2f6; color:var(--mut); }
+  form.inline { display:inline; }
+  input,select { font:13px inherit; padding:3px 5px; border:1px solid var(--bd); border-radius:4px; }
+  button { font:13px inherit; padding:4px 12px; border:1px solid var(--hd); background:var(--hd); color:#fff; border-radius:4px; cursor:pointer; }
+  button.sec { background:#fff; color:var(--hd); }
+  .card { background:#fff; border:1px solid var(--bd); border-radius:6px; padding:12px; display:inline-block; min-width:150px; margin:0 8px 8px 0; }
+  .card .v { font-size:22px; font-weight:700; } .card .k { color:var(--mut); font-size:12px; }
+  .flash { background:#dcfce7; border:1px solid var(--pos); padding:6px 10px; border-radius:4px; margin-bottom:10px; }
+  .flash.err { background:#fee2e2; border-color:var(--neg); color:var(--neg); }
+  a { color:#1849a9; }
+  .muted { color:var(--mut); }
+</style>
+</head>
+<body>
+<header>
+  <b>Personal ERP</b>
+  <nav>
+    <a href="/">Dashboard</a>
+    <a href="/accounts">Accounts</a>
+    <a href="/journal">Journal</a>
+    <a href="/review">Review</a>
+    <a href="/statements">Statements</a>
+    <a href="/reports">Statements&nbsp;&amp;&nbsp;Reports</a>
+    <a href="/budget">Budget</a>
+    <a href="/assets">Assets</a>
+    <a href="/debt">Debt</a>
+    <a href="/scenarios">Scenarios</a>
+    <a href="/dimensions">Dimensions</a>
+    <a href="/close">Close</a>
+  </nav>
+</header>
+<main>
+  {% if flash %}<div class="flash {{ 'err' if flash_err else '' }}">{{ flash }}</div>{% endif %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

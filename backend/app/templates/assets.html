@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Assets{% endblock %}
+{% block body %}
+<h1>Fixed Asset Register</h1>
+<form class="inline" method="post" action="/assets/depreciate">
+  Run depreciation for <input name="period" value="2026-08" size="7">
+  <button type="submit">Post monthly depreciation</button>
+</form>
+<table>
+<tr><th>Asset</th><th>Class</th><th>In service</th><th class="n">Cost</th><th class="n">Accum. deprec.</th><th class="n">Book value</th><th class="n">Replacement</th><th class="n">Months left</th></tr>
+{% for a in rows %}
+{% set f = fc[a.id] %}
+<tr>
+  <td>{{ a.name }}</td><td>{{ a.cls or '—' }}</td><td>{{ a.in_service_date or '' }}</td>
+  <td class="n">{{ a.cost_cents|c }}</td>
+  <td class="n">{{ f.accumulated_cents|c }}</td>
+  <td class="n">{{ f.book_value_cents|c }}</td>
+  <td class="n">{{ f.replacement_cost_cents|c }}</td>
+  <td class="n">{{ f.months_remaining if f.months_remaining is not none else '—' }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<h2>Depreciation Schedule (posted runs)</h2>
+<table>
+<tr><th>Period</th><th>Asset</th><th class="n">Amount</th><th>Journal</th></tr>
+{% for r in runs %}<tr><td>{{ r.period_label }}</td><td>{{ r.asset }}</td><td class="n">{{ r.amount_cents|c }}</td><td><a href="/journal/{{ r.journal_entry_id }}">JE#{{ r.journal_entry_id }}</a></td></tr>{% endfor %}
+</table>
+<p class="muted">Straight-line: (cost − salvage) ÷ useful life. Each run posts Dr depreciation expense / Cr accumulated depreciation.</p>
+{% endblock %}

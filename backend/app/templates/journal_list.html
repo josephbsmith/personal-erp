@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Journal{% endblock %}
+{% block body %}
+<h1>Journal Entries</h1>
+<p class="sub">
+  <a href="/journal/new"><button>+ New entry</button></a>
+  <form class="inline" method="get" action="/journal" style="margin-left:12px">
+    Period <select name="period" onchange="this.form.submit()">
+      <option value="">all</option>
+      {% for p in periods %}<option value="{{ p.label }}" {{ 'selected' if p.label==period }}>{{ p.label }}</option>{% endfor %}
+    </select>
+  </form>
+</p>
+<table>
+<tr><th>#</th><th>Date</th><th>Period</th><th>Memo</th><th>Source</th><th>Status</th><th class="n">Amount</th></tr>
+{% for e in entries %}
+<tr>
+  <td><a href="/journal/{{ e.id }}">{{ e.id }}</a></td>
+  <td>{{ e.entry_date }}</td><td>{{ e.period }}</td><td>{{ e.memo }}</td>
+  <td>{{ e.source }}</td>
+  <td><span class="pill {{ 'ok' if e.status=='posted' else ('mut' if e.status in ('draft','reversed') else 'warn') }}">{{ e.status }}</span></td>
+  <td class="n">{{ e.tot|c }}</td>
+</tr>
+{% endfor %}
+</table>
+{% endblock %}

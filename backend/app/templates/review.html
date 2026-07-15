@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Transaction Review{% endblock %}
+{% block body %}
+<h1>Transaction Review</h1>
+<p class="sub">Imported statement lines. Choose an account (and dimensions) to post a balanced journal entry against the bank/card account.</p>
+{% for grp in data %}
+<h2>{{ grp.stmt.ba_name }} — {{ grp.stmt.period_label }}
+  <span class="pill {{ 'ok' if grp.stmt.status=='reconciled' else 'mut' }}">{{ grp.stmt.status }}</span></h2>
+<table>
+<tr><th>Date</th><th>Description</th><th class="n">Amount</th><th>Status</th><th>Post as</th></tr>
+{% for t in grp.txns %}
+<tr>
+  <td>{{ t.txn_date }}</td><td>{{ t.description }}</td>
+  <td class="n {{ 'neg' if t.amount_cents<0 else '' }}">{{ t.amount_cents|c }}</td>
+  <td>
+    {% if t.status=='posted' %}<span class="pill ok">posted</span> <a href="/journal/{{ t.journal_entry_id }}">JE#{{ t.journal_entry_id }}</a>
+    {% elif t.status=='ignored' %}<span class="pill mut">ignored</span>
+    {% else %}<span class="pill warn">unreviewed</span>{% endif %}
+  </td>
+  <td>
+    {% if t.status=='unreviewed' %}
+    <form class="inline" method="post" action="/review/{{ t.id }}/post">
+      <select name="account_id" required>
+        <option value="">account…</option>
+        {% for a in d.accounts %}<option value="{{ a.id }}" {{ 'selected' if a.id==t.suggested_account_id }}>{{ a.code }} {{ a.name }}</option>{% endfor %}
+      </select>
+      <select name="cc"><option value="">cc</option>{% for x in d.cost_centers %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select>
+      <select name="sl"><option value="">sl</option>{% for x in d.service_lines %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select>
+      <select name="person"><option value="">person</option>{% for x in d.people %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select>
+      <button type="submit">Post</button>
+    </form>
+    <form class="inline" method="post" action="/review/{{ t.id }}/ignore"><button class="sec" type="submit">Ignore</button></form>
+    {% endif %}
+  </td>
+</tr>
+{% endfor %}
+</table>
+{% else %}
+<p class="muted">No statements imported yet. <a href="/statements">Upload one →</a></p>
+{% endfor %}
+{% endblock %}

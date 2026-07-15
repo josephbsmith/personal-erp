@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Dimensions{% endblock %}
+{% block body %}
+<h1>Dimensions &amp; Object Masters</h1>
+<p class="sub">Accounts answer <i>what</i>. Dimensions answer who, where, why, and what function.</p>
+{% for table, rows in data.items() %}
+<h2>{{ table.replace('_',' ')|title }} <span class="muted">({{ rows|length }})</span></h2>
+<table style="width:auto">
+{% if table=='vendors' %}
+<tr><th>Name</th><th>Default account</th></tr>
+{% for r in rows %}<tr><td>{{ r.name }}</td><td class="muted">{{ r.default_account_id or '—' }}</td></tr>{% endfor %}
+{% else %}
+<tr><th>Name</th></tr>
+{% for r in rows %}<tr><td>{{ r.name }}</td></tr>{% endfor %}
+{% endif %}
+</table>
+{% endfor %}
+{% endblock %}
